@@ -1,0 +1,35 @@
+name: inventory_mobile
+description: "Inventory Management — Flutter client (Riverpod + GoRouter)."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^2.6.1
+  dio: ^5.9.0
+  flutter_secure_storage: ^9.2.4
+  go_router: ^17.2.1
+  google_fonts: ^6.2.1
+  equatable: ^2.0.7
+  json_annotation: ^4.9.0
+  freezed_annotation: ^2.4.4
+  intl: ^0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.15
+  json_serializable: ^6.9.3
+  freezed: ^2.5.7
+
+flutter:
+  uses-material-design: true
