@@ -29,8 +29,8 @@ class ApiConfig {
   // Android Emulator
   static const String _androidEmulatorBase = 'http://10.0.2.2:3000';
 
-  // REAL Android Device (YOUR LAPTOP WIFI IP)
-  static const String _physicalDeviceBase = 'http://192.168.1.7:3000';
+  // REAL Android Device (YOUR LAPTOP WIFI IP or localhost via adb reverse)
+  static const String _physicalDeviceBase = 'http://localhost:3000';
 
   // Production
   static const String _productionBase =

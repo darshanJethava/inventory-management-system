@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/constants/route_paths.dart';
@@ -250,6 +254,7 @@ class SettingsScreen extends ConsumerWidget {
     final label = type == 'products' ? 'Products' : 'Sales';
     if (!context.mounted) return;
 
+    // Show loading snackbar
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(children: [
@@ -257,7 +262,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(width: 12),
           Text('Preparing $label CSV export...'),
         ]),
-        duration: const Duration(seconds: 2),
+        duration: const Duration(seconds: 30),
         backgroundColor: AppColors.primary,
       ),
     );
@@ -274,19 +279,27 @@ class SettingsScreen extends ConsumerWidget {
       final bytes = response.data ?? [];
       final kb = (bytes.length / 1024).toStringAsFixed(1);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(children: [
-            const Icon(Icons.check_circle, color: Colors.white, size: 18),
-            const SizedBox(width: 8),
-            Expanded(child: Text('$label export ready! ${kb}KB — add share_plus to save to device')),
-          ]),
-          backgroundColor: AppColors.success,
-          duration: const Duration(seconds: 4),
-        ),
+      // Save CSV to a temp file so it can be shared
+      final tempDir = await getTemporaryDirectory();
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final fileName = '${type}_export_$timestamp.csv';
+      final file = File('${tempDir.path}/$fileName');
+      await file.writeAsBytes(bytes);
+
+      if (!context.mounted) return;
+
+      // Dismiss loading snackbar
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+      // Open native share sheet
+      await Share.shareXFiles(
+        [XFile(file.path, mimeType: 'text/csv', name: fileName)],
+        subject: '$label Export — ${DateTime.now().toString().substring(0, 10)}',
+        text: '$label export (${kb}KB)',
       );
     } catch (e) {
       if (!context.mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Export failed: ${e.toString().replaceAll("Exception: ", "")}'),

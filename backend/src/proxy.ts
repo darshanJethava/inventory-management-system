@@ -6,7 +6,7 @@ const lanOriginRegex =
   /^(https?:\/\/)(10\.(?:\d{1,3}\.){2}\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:\d+)?$/;
 
 function parseAllowedOrigins(): string[] {
-  const raw = process.env.CORS_ORIGINS;
+  const raw = process.env.ALLOWED_ORIGINS;
   if (!raw) return [];
   return raw
     .split(",")
