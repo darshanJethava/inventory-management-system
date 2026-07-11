@@ -34,7 +34,7 @@ class ApiConfig {
 
   // Production
   static const String _productionBase =
-      'https://your-production-api.vercel.app';
+      'https://inventory-management-system-teal-six.vercel.app';
 
   static Environment get environment {
     return _appEnv.toLowerCase() == 'production'
