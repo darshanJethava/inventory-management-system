@@ -4,20 +4,56 @@ import 'package:go_router/go_router.dart';
 import '../providers/product_provider.dart';
 
 
-const List<String> kColorOptions = [
-  'Red', 'Blue', 'Black', 'White', 'Green', 'Yellow', 'Gray', 'Brown',
-];
-
+/// Full color palette — name → hex value
 const Map<String, Color> kColorMap = {
-  'Red': Color(0xFFE53935),
-  'Blue': Color(0xFF1E88E5),
-  'Black': Color(0xFF212121),
-  'White': Color(0xFFF5F5F5),
-  'Green': Color(0xFF43A047),
-  'Yellow': Color(0xFFFDD835),
-  'Gray': Color(0xFF757575),
-  'Brown': Color(0xFF6D4C41),
+  // Reds
+  'Red':        Color(0xFFEF5350),
+  'Rose':       Color(0xFFEC407A),
+  'Pink':       Color(0xFFF06292),
+  'Crimson':    Color(0xFFC62828),
+  // Oranges & Yellows
+  'Orange':     Color(0xFFFF7043),
+  'Amber':      Color(0xFFFFCA28),
+  'Yellow':     Color(0xFFFDD835),
+  'Lime':       Color(0xFFD4E157),
+  // Greens
+  'Green':      Color(0xFF43A047),
+  'Teal':       Color(0xFF26A69A),
+  'Mint':       Color(0xFF80CBC4),
+  'Olive':      Color(0xFF827717),
+  // Blues
+  'Blue':       Color(0xFF1E88E5),
+  'Sky':        Color(0xFF29B6F6),
+  'Cyan':       Color(0xFF00BCD4),
+  'Navy':       Color(0xFF1A237E),
+  // Purples
+  'Purple':     Color(0xFF8E24AA),
+  'Violet':     Color(0xFF7E57C2),
+  'Indigo':     Color(0xFF3949AB),
+  'Lavender':   Color(0xFFCE93D8),
+  // Browns & Neutrals
+  'Brown':      Color(0xFF6D4C41),
+  'Tan':        Color(0xFFBCAAA4),
+  'Beige':      Color(0xFFF5E6C8),
+  'Gold':       Color(0xFFFFD54F),
+  // Blacks, Grays & White
+  'Black':      Color(0xFF212121),
+  'Charcoal':   Color(0xFF37474F),
+  'Gray':       Color(0xFF757575),
+  'Silver':     Color(0xFFBDBDBD),
+  'White':      Color(0xFFF5F5F5),
+  'Off-White':  Color(0xFFFAFAFA),
 };
+
+const List<String> kColorOptions = [
+  'Red', 'Rose', 'Pink', 'Crimson',
+  'Orange', 'Amber', 'Yellow', 'Lime',
+  'Green', 'Teal', 'Mint', 'Olive',
+  'Blue', 'Sky', 'Cyan', 'Navy',
+  'Purple', 'Violet', 'Indigo', 'Lavender',
+  'Brown', 'Tan', 'Beige', 'Gold',
+  'Black', 'Charcoal', 'Gray', 'Silver', 'White', 'Off-White',
+];
 
 class AddProductScreen extends ConsumerStatefulWidget {
   const AddProductScreen({super.key});
@@ -278,49 +314,96 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Color', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black54)),
-        const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
-          value: _selectedColor,
-          decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF2E7D32), width: 2),
-            ),
-            filled: true,
-            fillColor: Colors.white,
-          ),
-          items: kColorOptions.map((color) {
-            return DropdownMenuItem<String>(
-              value: color,
+        // ── Label + selected swatch preview ──────────────────────────
+        Row(
+          children: [
+            const Text('Color', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black54)),
+            const SizedBox(width: 6),
+            const Text('*', style: TextStyle(color: Color(0xFF2E7D32), fontWeight: FontWeight.bold)),
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: kColorMap[_selectedColor]!.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: kColorMap[_selectedColor]!, width: 1.5),
+              ),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 18,
-                    height: 18,
+                    width: 12, height: 12,
                     decoration: BoxDecoration(
-                      color: kColorMap[color],
+                      color: kColorMap[_selectedColor],
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.black12),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Text(color, style: const TextStyle(fontWeight: FontWeight.w500)),
+                  const SizedBox(width: 6),
+                  Text(
+                    _selectedColor,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: kColorMap[_selectedColor]!.computeLuminance() > 0.6
+                          ? const Color(0xFF424242)
+                          : kColorMap[_selectedColor],
+                    ),
+                  ),
                 ],
               ),
-            );
-          }).toList(),
-          onChanged: (val) => setState(() => _selectedColor = val ?? 'Black'),
-          validator: (val) => (val == null || val.isEmpty) ? 'Please select a color' : null,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // ── Color grid palette ────────────────────────────────────────
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF8F9FA),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE0E0E0)),
+          ),
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: kColorOptions.map((colorName) {
+              final color = kColorMap[colorName]!;
+              final isSelected = _selectedColor == colorName;
+              final isLight = color.computeLuminance() > 0.75;
+              return GestureDetector(
+                onTap: () => setState(() => _selectedColor = colorName),
+                child: Tooltip(
+                  message: colorName,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 36, height: 36,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected
+                            ? const Color(0xFF2E7D32)
+                            : isLight ? const Color(0xFFBDBDBD) : Colors.transparent,
+                        width: isSelected ? 2.5 : 1,
+                      ),
+                      boxShadow: isSelected
+                          ? [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 8, offset: const Offset(0, 3))]
+                          : [],
+                    ),
+                    child: isSelected
+                        ? Icon(
+                            Icons.check_rounded,
+                            size: 18,
+                            color: color.computeLuminance() > 0.6 ? Colors.black87 : Colors.white,
+                          )
+                        : null,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
         ),
       ],
     );

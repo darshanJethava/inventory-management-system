@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../shared/widgets/app_logo.dart';
 import '../session_notifier.dart';
 
 // ─── Design tokens ───────────────────────────────────────────────────────────
@@ -163,6 +164,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                                 ),
                               ),
                               const SizedBox(width: 12),
+                              // App logo
+                              const AppLogo(size: 36, withShadow: false),
+                              const SizedBox(width: 10),
                               Text(
                                 'Create workspace',
                                 style: GoogleFonts.inter(

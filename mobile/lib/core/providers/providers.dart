@@ -27,6 +27,10 @@ final routerNotifierProvider = Provider<RouterNotifier>((ref) {
   return notifier;
 });
 
+/// Controls which tab index is active in [MainNavigationScreen].
+/// Anything can write to this to switch tabs programmatically.
+final tabIndexProvider = StateProvider<int>((ref) => 0);
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = ref.watch(routerNotifierProvider);
 

@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/constants/route_paths.dart';
+import '../../../../core/providers/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/widgets/app_logo.dart';
 import '../../../../shared/widgets/app_widgets.dart';
 import '../../../authentication/presentation/session_notifier.dart';
 import '../providers/dashboard_provider.dart';
@@ -125,23 +126,9 @@ class _DashboardContent extends StatelessWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Quick Actions',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1C1C1E)),
-                ),
-                TextButton(
-                  onPressed: () {},
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    minimumSize: Size.zero,
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  ),
-                  child: const Text('Edit', style: TextStyle(fontWeight: FontWeight.w600)),
-                ),
-              ],
+            child: const Text(
+              'Quick Actions',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1C1C1E)),
             ),
           ),
         ),
@@ -156,9 +143,12 @@ class _DashboardContent extends StatelessWidget {
                 const SizedBox(width: 12),
                 _ActionItem(icon: Icons.point_of_sale_rounded, label: 'New\nSale', color: const Color(0xFF00BFA5), onTap: () => context.push('/sales/new')),
                 const SizedBox(width: 12),
-                _ActionItem(icon: Icons.person_add_rounded, label: 'Add\nWorker', color: const Color(0xFF8E24AA), onTap: () => context.push('/workers')),
+                _ActionItem(icon: Icons.person_add_rounded, label: 'Add\nWorker', color: const Color(0xFF8E24AA), onTap: () => context.push('/workers/add')),
                 const SizedBox(width: 12),
-                _ActionItem(icon: Icons.inventory_rounded, label: 'Update\nStock', color: const Color(0xFFFF8F00), onTap: () => context.push('/inventory')),
+                // Switch to Inventory tab (index 1) instead of broken /inventory push
+                _ActionItem(icon: Icons.inventory_rounded, label: 'Update\nStock', color: const Color(0xFFFF8F00), onTap: () {
+                  ref.read(tabIndexProvider.notifier).state = 1;
+                }),
               ],
             ),
           ),
@@ -234,19 +224,28 @@ class _HeaderSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text(
-                  DateFormat('EEEE, d MMMM yyyy').format(DateTime.now()),
-                  style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 13, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${_greeting()}, ${user?.firstName ?? ''}',
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFF1C1C1E), letterSpacing: -0.5),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                // Brand logo
+                const AppLogo(size: 40, withShadow: true),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        DateFormat('EEEE, d MMMM yyyy').format(DateTime.now()),
+                        style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${_greeting()}, ${user?.firstName ?? ''}',
+                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFF1C1C1E), letterSpacing: -0.5),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -270,7 +269,7 @@ class _HeaderSection extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: () => context.push('/settings'),
+                onTap: () => _showUserProfileSheet(context, user),
                 child: Container(
                   width: 44,
                   height: 44,
@@ -591,6 +590,151 @@ class _RecentSaleTile extends StatelessWidget {
                 ],
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── User Profile Bottom Sheet ────────────────────────────────────────────────
+void _showUserProfileSheet(BuildContext context, dynamic user) {
+  if (user == null) return;
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _UserProfileSheet(user: user),
+  );
+}
+
+class _UserProfileSheet extends StatelessWidget {
+  final dynamic user;
+  const _UserProfileSheet({required this.user});
+
+  @override
+  Widget build(BuildContext context) {
+    final initial = (user?.firstName?.isNotEmpty == true ? user!.firstName[0] : 'U').toUpperCase();
+    final fullName = '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim();
+    final roleLabel = _roleBadge(user?.role ?? 'unknown');
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      padding: EdgeInsets.fromLTRB(24, 16, 24, MediaQuery.of(context).padding.bottom + 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // ── Drag handle ──────────────────────────────────────────
+          Center(
+            child: Container(
+              width: 40, height: 4,
+              decoration: BoxDecoration(color: const Color(0xFFE0E0E0), borderRadius: BorderRadius.circular(2)),
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // ── Avatar + name ────────────────────────────────────────
+          Container(
+            width: 72, height: 72,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.primary, AppColors.primaryLight],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              shape: BoxShape.circle,
+              boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 6))],
+            ),
+            child: Center(
+              child: Text(initial, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 30)),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(fullName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF1C1C1E))),
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: roleLabel.$2.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(roleLabel.$1, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: roleLabel.$2)),
+          ),
+          const SizedBox(height: 24),
+
+          // ── Info rows ────────────────────────────────────────────
+          _InfoRow(icon: Icons.email_outlined, label: 'Email', value: user?.email ?? '—'),
+          const Divider(height: 1, color: Color(0xFFF0F0F0)),
+          _InfoRow(icon: Icons.phone_outlined, label: 'Phone', value: user?.phone ?? 'Not set'),
+          const Divider(height: 1, color: Color(0xFFF0F0F0)),
+          _InfoRow(icon: Icons.business_outlined, label: 'Business ID', value: _shortId(user?.businessId ?? '')),
+          const Divider(height: 1, color: Color(0xFFF0F0F0)),
+          _InfoRow(
+            icon: user?.isActive == true ? Icons.check_circle_outline : Icons.cancel_outlined,
+            label: 'Status',
+            value: user?.isActive == true ? 'Active' : 'Inactive',
+            valueColor: user?.isActive == true ? const Color(0xFF00C853) : const Color(0xFFD32F2F),
+          ),
+          const SizedBox(height: 24),
+
+          // ── Close button ─────────────────────────────────────────
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: () => Navigator.pop(context),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              child: const Text('Close', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  (String, Color) _roleBadge(String role) {
+    switch (role) {
+      case 'owner':   return ('Owner', const Color(0xFF6200EA));
+      case 'manager': return ('Manager', const Color(0xFF0288D1));
+      case 'staff':   return ('Staff', const Color(0xFF00897B));
+      default:        return (role, const Color(0xFF757575));
+    }
+  }
+
+  String _shortId(String id) => id.length > 12 ? '${id.substring(0, 8)}…' : id;
+}
+
+class _InfoRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color? valueColor;
+  const _InfoRow({required this.icon, required this.label, required this.value, this.valueColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: const Color(0xFF9E9E9E)),
+          const SizedBox(width: 14),
+          Text(label, style: const TextStyle(fontSize: 14, color: Color(0xFF757575))),
+          const Spacer(),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: valueColor ?? const Color(0xFF1C1C1E),
+            ),
           ),
         ],
       ),

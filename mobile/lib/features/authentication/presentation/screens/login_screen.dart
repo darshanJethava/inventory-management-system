@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../shared/widgets/app_logo.dart';
 import '../session_notifier.dart';
 
 // ─── Design tokens (shared with register_screen) ─────────────────────────────
@@ -153,14 +154,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               // App icon
-                              Container(
-                                width: 52, height: 52,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.2),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: const Icon(Icons.inventory_2_outlined, color: Colors.white, size: 28),
-                              ),
+                              AppLogo(size: 64, withShadow: true),
                               const SizedBox(height: 20),
                               Text(
                                 'Welcome back',

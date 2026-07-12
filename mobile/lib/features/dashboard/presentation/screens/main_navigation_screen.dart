@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:ui';
 
+import '../../../../core/providers/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../authentication/presentation/session_notifier.dart';
 import '../../../inventory/presentation/screens/inventory_screen.dart';
@@ -56,11 +57,20 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen>
     if (index == _currentIndex) return;
     HapticFeedback.selectionClick();
     setState(() => _currentIndex = index);
+    ref.read(tabIndexProvider.notifier).state = index;
     _slideCtrl.forward(from: 0);
   }
 
   @override
   Widget build(BuildContext context) {
+    // Listen for external tab switch requests (e.g. from Quick Actions)
+    ref.listen<int>(tabIndexProvider, (prev, next) {
+      if (next != _currentIndex) {
+        setState(() => _currentIndex = next);
+        _slideCtrl.forward(from: 0);
+      }
+    });
+
     final user = ref.watch(sessionNotifierProvider);
     final isOwnerOrManager = user?.role == 'owner' || user?.role == 'manager';
 

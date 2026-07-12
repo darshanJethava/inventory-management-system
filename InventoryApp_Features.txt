@@ -1,0 +1,64 @@
+=========================================
+INVENTORY MANAGEMENT APP - FEATURES OVERVIEW
+=========================================
+
+1. AUTHENTICATION & SECURITY
+-----------------------------------------
+- Secure Login and Registration.
+- Role-based Access Control (Owner, Manager, Staff).
+- Session management with secure token storage.
+
+2. INTERACTIVE DASHBOARD
+-----------------------------------------
+- High-level business overview with dynamic greetings.
+- Key Metrics: Total Products, Total Stock, Low Stock Alerts, and Today's Sales.
+- Monthly Revenue tracking.
+- Quick Action buttons (Add Product, New Sale) for fast access.
+- Quick view of recent sales transactions.
+
+3. PRODUCT MANAGEMENT
+-----------------------------------------
+- Comprehensive Product List with Search functionality.
+- Filter products by Color and Category.
+- Visual badges for Low Stock and Out-of-Stock items.
+- Add new products with details (Name, SKU, Price, Color, Category).
+- Modern, clean product cards with selling price and stock status.
+
+4. INVENTORY & STOCK CONTROL
+-----------------------------------------
+- Dedicated Inventory Movements screen.
+- Track incoming and outgoing stock with timestamps.
+- Color-coded movement logs for easy scanning (+ incoming, - outgoing).
+- Manual Stock Adjustment feature (add/reduce stock) with optional notes.
+- Automatic inventory sync when sales are made.
+
+5. SALES & POINT OF SALE (POS)
+-----------------------------------------
+- Dedicated New Sale screen (POS experience).
+- Add multiple items to a transaction.
+- Apply discounts, calculate taxes, and compute total amounts.
+- Support for multiple payment methods (Cash, Card, UPI).
+- Auto-generated receipt numbers.
+- Detailed Sales History log showing receipt number, item counts, and payment methods.
+
+6. WORKER / STAFF MANAGEMENT
+-----------------------------------------
+- View a complete list of workers/employees.
+- Display worker avatars, names, emails, and their specific roles.
+- Role badges distinguishing Managers from Staff.
+- Capability for Owners/Managers to remove workers.
+- Activity logs tracking staff creation.
+
+7. SETTINGS & PREFERENCES
+-----------------------------------------
+- User Profile overview (Name, Email, Role).
+- Dedicated sections for Business Information, Preferences, and Security.
+- Export Data section for downloading inventory and sales reports (UI available).
+- Secure Sign Out capability.
+
+8. MODERN UI/UX DESIGN
+-----------------------------------------
+- Clean, responsive, mobile-first design.
+- Premium Material 3 components with polished spacing and typography.
+- Smooth bottom navigation bar.
+- Empty states and loading indicators for a professional feel.
