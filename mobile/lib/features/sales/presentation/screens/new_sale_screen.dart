@@ -476,11 +476,20 @@ class _ProductPanel extends ConsumerStatefulWidget {
 
 class _ProductPanelState extends ConsumerState<_ProductPanel> {
   String? _selectedCategory;
-  static const _categories = ['All', 'Shirts', 'Pants', 'Shoes', 'Accessories', 'Jackets', 'Other'];
+  // No hardcoded categories — derived dynamically from loaded products
 
   @override
   Widget build(BuildContext context) {
     final productsAsync = ref.watch(productsProvider); // AsyncValue<List<Product>>
+
+    // Derive categories dynamically from loaded products
+    final dynamicCategories = productsAsync.maybeWhen(
+      data: (products) {
+        final cats = products.map((p) => p.category).where((c) => c.isNotEmpty).toSet().toList()..sort();
+        return ['All', ...cats];
+      },
+      orElse: () => ['All'],
+    );
 
     return Column(
       children: [
@@ -512,7 +521,7 @@ class _ProductPanelState extends ConsumerState<_ProductPanel> {
           ),
         ),
 
-        // Category chips
+        // Category chips — built dynamically from actual product categories
         Container(
           color: AppColors.surface,
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -520,7 +529,7 @@ class _ProductPanelState extends ConsumerState<_ProductPanel> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
-              children: _categories.map((cat) {
+              children: dynamicCategories.map((cat) {
                 final isAll = cat == 'All';
                 final selected = isAll ? _selectedCategory == null : _selectedCategory == cat;
                 return Padding(

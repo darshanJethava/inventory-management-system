@@ -51,6 +51,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
         error: (e, _) => ErrorStateWidget(
           message: e.toString().replaceAll('Exception: ', ''),
           onRetry: () => notifier.fetchSales(refresh: true),
+          onGoHome: () => context.go('/dashboard'),
         ),
         data: (sales) {
           if (sales.isEmpty) {

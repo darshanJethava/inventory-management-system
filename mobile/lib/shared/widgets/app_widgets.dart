@@ -154,49 +154,116 @@ class LoadingWidget extends StatelessWidget {
 
 // ─── ErrorStateWidget ─────────────────────────────────────────
 class ErrorStateWidget extends StatelessWidget {
-  const ErrorStateWidget({super.key, required this.message, required this.onRetry});
+  const ErrorStateWidget({
+    super.key,
+    required this.message,
+    required this.onRetry,
+    this.onGoHome,
+    this.title,
+  });
 
   final String message;
   final VoidCallback onRetry;
+  final VoidCallback? onGoHome;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
+    final isServerError = message.toLowerCase().contains('500') ||
+        message.toLowerCase().contains('server') ||
+        message.toLowerCase().contains('internal');
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Error icon with glow
             Container(
-              padding: const EdgeInsets.all(20),
+              width: 88,
+              height: 88,
               decoration: BoxDecoration(
                 color: AppColors.error.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.cloud_off_rounded, size: 44, color: AppColors.error),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Something went wrong',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.5),
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Try Again', style: TextStyle(fontWeight: FontWeight.w600)),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              child: Center(
+                child: Icon(
+                  isServerError ? Icons.cloud_off_rounded : Icons.wifi_off_rounded,
+                  size: 44,
+                  color: AppColors.error,
+                ),
               ),
             ),
+            const SizedBox(height: 20),
+
+            // Title
+            Text(
+              title ?? 'Something went wrong',
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+                letterSpacing: -0.3,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+
+            // Error detail
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.error.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.error.withValues(alpha: 0.15)),
+              ),
+              child: Text(
+                message.isNotEmpty ? message : 'An unexpected error occurred.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.error,
+                  fontSize: 13,
+                  height: 1.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Try Again button
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: const Text('Try Again', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+              ),
+            ),
+
+            // Go Home button (shown only if onGoHome is provided)
+            if (onGoHome != null) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: onGoHome,
+                  icon: const Icon(Icons.home_rounded, size: 18),
+                  label: const Text('Go to Home', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -14,7 +14,7 @@ class ApiConfig {
 
   static const String _appEnv = String.fromEnvironment(
     'APP_ENV',
-    defaultValue: 'development',
+    defaultValue: 'production',
   );
 
   static const String _apiPrefix = '/api/v1';

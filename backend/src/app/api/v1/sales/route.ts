@@ -167,7 +167,7 @@ export const POST = withApi(async (req: NextRequest) => {
       if (movementDrafts.length > 0) {
         await InventoryMovement.create(
           movementDrafts.map((m) => ({ ...m, referenceId: createdSale._id })),
-          { session }
+          { session, ordered: true }
         );
       }
 

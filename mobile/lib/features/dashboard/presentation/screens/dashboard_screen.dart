@@ -23,16 +23,19 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA), // Soft gray background
-      body: RefreshIndicator(
-        color: AppColors.primary,
-        onRefresh: () => ref.read(dashboardProvider.notifier).fetch(),
-        child: dashState.when(
-          loading: () => const LoadingWidget(message: 'Loading dashboard...'),
-          error: (e, _) => ErrorStateWidget(
-            message: e.toString().replaceAll('Exception: ', ''),
-            onRetry: () => ref.read(dashboardProvider.notifier).fetch(),
+      body: SafeArea(
+        top: true,
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: () => ref.read(dashboardProvider.notifier).fetch(),
+          child: dashState.when(
+            loading: () => const LoadingWidget(message: 'Loading dashboard...'),
+            error: (e, _) => ErrorStateWidget(
+              message: e.toString().replaceAll('Exception: ', ''),
+              onRetry: () => ref.read(dashboardProvider.notifier).fetch(),
+            ),
+            data: (data) => _DashboardContent(data: data, user: user, ref: ref),
           ),
-          data: (data) => _DashboardContent(data: data, user: user, ref: ref),
         ),
       ),
     );
@@ -218,7 +221,7 @@ class _HeaderSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
